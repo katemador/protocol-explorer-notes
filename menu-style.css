@@ -17,3 +17,32 @@
 .sub-title { font-family: "Courier New", monospace; font-weight: 700; font-size: 13px; color: #0A2E8A; }
 .sub-desc { font-size: 11px; color: #64748b; margin-top: 2px; }
 .sub-arrow { color: #0A2E8A; font-weight: bold; font-size: 13px; }
+
+/* Мини-блоки (карточки) для каждого протокола */
+.proto-card {
+  border: 1.5px solid #cbd5e1;
+  border-left: 5px solid #0A2E8A;
+  background: #ffffff;
+  padding: 16px 20px;
+  margin: 16px 0;
+  box-shadow: 3px 3px 0 #eff6ff;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.proto-card:hover {
+  border-color: #0A2E8A;
+  box-shadow: 4px 4px 0 #dbeafe;
+}
+.proto-card.highlight {
+  border-color: #1d4ed8;
+  background: #f0f7ff;
+  box-shadow: 0 0 0 3px #bfdbfe;
+}
+.proto-card h3 {
+  margin-top: 0 !important;
+  padding-bottom: 6px;
+  border-bottom: 1px dashed #cbd5e1;
+}
+.proto-card ul {
+  margin-bottom: 0;
+  padding-left: 20px;
+}

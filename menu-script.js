@@ -2,7 +2,8 @@ const pages = [
   { id: 'home', title: '🏠 Главная и карта связей', file: 'README.md', expandable: false },
   { id: 'foundations', title: '🧱 1. Основы (11)', file: '01-foundations/README.md', expandable: true },
   { id: 'applications', title: '📱 2. Приложения (19)', file: '02-applications/README.md', expandable: true },
-  { id: 'security', title: '🔒 3. Безопасность (9)', file: '03-security/README.md', expandable: true }
+  { id: 'security', title: '🔒 3. Безопасность (9)', file: '03-security/README.md', expandable: true },
+  { id: 'connections', title: '🔗 Карта связей и стек', file: 'connections.md', expandable: false }
 ];
 
 const cache = {};
@@ -16,7 +17,7 @@ toggleBtn.onclick = () => {
 };
 
 function slugify(text) {
-  return text.toLowerCase().replace(/[^a-z0-9а-яё]+/gi, '-');
+  return text.split('(')[0].trim().toLowerCase().replace(/[^a-z0-9а-яё]+/gi, '-').replace(/^-|-$/g, '');
 }
 
 function extractProtocols(md) {
@@ -33,21 +34,40 @@ function extractProtocols(md) {
   return items;
 }
 
+function resolveQuickLink(text, url) {
+  const cleanAnchor = slugify(text);
+  let targetPage = null;
+  if (url.includes('01-foundations')) targetPage = 'foundations';
+  else if (url.includes('02-applications')) targetPage = 'applications';
+  else if (url.includes('03-security')) targetPage = 'security';
+  else if (url.startsWith('#')) targetPage = currentId;
+
+  if (targetPage) {
+    return `<a href="#${targetPage}-${cleanAnchor}" onclick="jumpToProtocol('${targetPage}', '${cleanAnchor}');return false;">${text}</a>`;
+  }
+  return `<a href="${url}" target="_blank">${text}</a>`;
+}
+
 function renderMarkdown(md) {
-  let html = md
+  const sections = md.split('\n### ');
+  const processed = sections.map((sec, idx) => {
+    if (idx === 0) return sec;
+    const lines = sec.split('\n');
+    const title = lines[0].trim();
+    const id = slugify(title);
+    const body = lines.slice(1).join('\n');
+    return `<div class="proto-card" id="card-${id}">\n<h3>${title}</h3>\n${body}\n</div>`;
+  }).join('\n');
+
+  let html = processed
     .replace(/```mermaid[\s\(\S\)]*?```/g, '<div class="search-hit"><b>Схема взаимодействия:</b> Клиент → DNS → TCP → TLS → HTTPS → Отрисовка страницы</div>')
-    .replace(/^### (.*$)/gim, (_, t) => `<h3 id="${slugify(t)}">${t}</h3>`)
+    .replace(/^### (.*$)/gim, '<h3>$1</h3>')
     .replace(/^## (.*$)/gim, '<h2>$1</h2>')
     .replace(/^# (.*$)/gim, '<h1>$1</h1>')
     .replace(/^> (.*$)/gim, '<blockquote>$1</blockquote>')
     .replace(/\*\*(.*?)\*\*/g, '<b>$1</b>')
     .replace(/`([^`]+)`/g, '<code>$1</code>')
-    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, text, url) => {
-      if (url.includes('01-foundations')) return `<a href="#foundations" onclick="loadPage('foundations');return false;">${text}</a>`;
-      if (url.includes('02-applications')) return `<a href="#applications" onclick="loadPage('applications');return false;">${text}</a>`;
-      if (url.includes('03-security')) return `<a href="#security" onclick="loadPage('security');return false;">${text}</a>`;
-      return `<a href="${url}" target="_blank">${text}</a>`;
-    });
+    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, text, url) => resolveQuickLink(text, url));
 
   const lines = html.split('\n');
   let out = [], inList = false, inTable = false;
@@ -112,7 +132,7 @@ async function renderNav() {
         item.innerHTML = `<div><div class="sub-title">○ ${pr.shortName}</div><div class="sub-desc">${pr.desc}</div></div><div class="sub-arrow">&gt;</div>`;
         item.onclick = async () => {
           document.getElementById('search-input').value = '';
-          await loadPage(p.id, pr.anchor);
+          await jumpToProtocol(p.id, pr.anchor);
         };
         sub.appendChild(item);
       });
@@ -122,14 +142,23 @@ async function renderNav() {
   }
 }
 
+async function jumpToProtocol(pageId, anchor) {
+  openGroups[pageId] = true;
+  await loadPage(pageId, anchor);
+}
+
 async function loadPage(id, anchor = null) {
   currentId = id;
   await ensureCached(id);
   await renderNav();
   document.getElementById('content').innerHTML = renderMarkdown(cache[id]);
   if (anchor) {
-    const el = document.getElementById(anchor);
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const el = document.getElementById('card-' + anchor);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      el.classList.add('highlight');
+      setTimeout(() => el.classList.remove('highlight'), 2000);
+    }
   } else {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -144,7 +173,7 @@ document.getElementById('search-input').addEventListener('input', async (e) => {
     cache[p.id].split('### ').slice(1).forEach(sec => {
       if (sec.toLowerCase().includes(q)) {
         const title = sec.split('\n')[0].trim();
-        hits.push(`<div class="search-hit"><b>${title}</b> (${p.title})<br><br><a href="#" onclick="document.getElementById('search-input').value='';loadPage('${p.id}','${slugify(title)}');return false;">Перейти к протоколу →</a></div>`);
+        hits.push(`<div class="proto-card"><b>${title}</b> (${p.title})<br><br><a href="#" onclick="document.getElementById('search-input').value='';jumpToProtocol('${p.id}','${slugify(title)}');return false;">Перейти к карточке протокола →</a></div>`);
       }
     });
   });
