@@ -21,17 +21,14 @@ function slugify(text) {
 }
 
 function extractProtocols(md) {
-  const items = [];
-  const blocks = md.split('### ').slice(1);
-  for (const b of blocks) {
+  return md.split('### ').slice(1).map(b => {
     const lines = b.split('\n');
     const rawTitle = lines[0].trim();
     const shortName = rawTitle.split('(')[0].trim();
     const purposeLine = lines.find(l => l.includes('Назначение:')) || '';
     const desc = purposeLine.replace(/.*Назначение:\*\*\s*/, '').split('.')[0].trim();
-    items.push({ shortName, fullTitle: rawTitle, desc, anchor: slugify(rawTitle) });
-  }
-  return items;
+    return { shortName, fullTitle: rawTitle, desc, anchor: slugify(rawTitle) };
+  });
 }
 
 function resolveQuickLink(text, url) {
@@ -41,26 +38,75 @@ function resolveQuickLink(text, url) {
   else if (url.includes('02-applications')) targetPage = 'applications';
   else if (url.includes('03-security')) targetPage = 'security';
   else if (url.startsWith('#')) targetPage = currentId;
-
   if (targetPage) {
     return `<a href="#${targetPage}-${cleanAnchor}" onclick="jumpToProtocol('${targetPage}', '${cleanAnchor}');return false;">${text}</a>`;
   }
   return `<a href="${url}" target="_blank">${text}</a>`;
 }
 
-function renderMarkdown(md) {
-  const sections = md.split('\n### ');
-  const processed = sections.map((sec, idx) => {
-    if (idx === 0) return sec;
-    const lines = sec.split('\n');
-    const title = lines[0].trim();
-    const id = slugify(title);
-    const body = lines.slice(1).join('\n');
-    return `<div class="proto-card" id="card-${id}">\n<h3>${title}</h3>\n${body}\n</div>`;
-  }).join('\n');
+function formatInline(text) {
+  return text
+    .replace(/\*\*(.*?)\*\*/g, '<b>$1</b>')
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, t, u) => resolveQuickLink(t, u));
+}
 
-  let html = processed
-    .replace(/```mermaid[\s\(\S\)]*?```/g, '<div class="search-hit"><b>Схема взаимодействия:</b> Клиент → DNS → TCP → TLS → HTTPS → Отрисовка страницы</div>')
+function buildProtocolCard(title, bodyLines) {
+  let whatIs = '', levelInfo = '', linksInfo = '';
+  const steps = [];
+
+  for (const raw of bodyLines) {
+    const t = raw.trim();
+    if (!t) continue;
+    if (t.includes('**Назначение:**')) {
+      whatIs = formatInline(t.replace(/^\*\s*\*\*Назначение:\*\*\s*/, ''));
+    } else if (t.includes('**Уровень и транспорт:**')) {
+      levelInfo = formatInline(t.replace(/^\*\s*\*\*Уровень и транспорт:\*\*\s*/, ''));
+    } else if (t.includes('**Связи:**')) {
+      linksInfo = formatInline(t.replace(/^\*\s*\*\*Связи:\*\*\s*/, ''));
+    } else if (/^\d+\.\s/.test(t)) {
+      const num = t.match(/^(\d+)\./)[1];
+      steps.push(`<li data-step="${num}">${formatInline(t.replace(/^\d+\.\s*/, ''))}</li>`);
+    }
+  }
+
+  return `
+  <div class="proto-card" id="card-${slugify(title)}">
+    <h3>${title}</h3>
+    <div class="card-section">
+      <div class="card-section-title">📌 Что это</div>
+      <div>${whatIs}</div>
+    </div>
+    <div class="card-section">
+      <div class="card-section-title">⚙️ Как работает</div>
+      <ol class="step-list">${steps.join('')}</ol>
+    </div>
+    <div class="card-section">
+      <div class="card-section-title">🔑 Ключевые детали и связи</div>
+      <div class="card-details-grid">
+        <div class="detail-badge"><b>Стек:</b> ${levelInfo}</div>
+        <div class="detail-badge"><b>Связи:</b> ${linksInfo}</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderMarkdown(md) {
+  if (md.includes('\n### ')) {
+    const parts = md.split('\n### ');
+    const headerHtml = renderBasicMd(parts[0]);
+    const cardsHtml = parts.slice(1).map(sec => {
+      const lines = sec.split('\n');
+      return buildProtocolCard(lines[0].trim(), lines.slice(1));
+    }).join('\n');
+    return headerHtml + cardsHtml;
+  }
+  return renderBasicMd(md);
+}
+
+function renderBasicMd(md) {
+  let html = md
+    .replace(/```mermaid[\s\(\S\)]*?```/g, '<div class="proto-card"><b>Схема взаимодействия:</b> Клиент → DNS → TCP → TLS → HTTPS → Отрисовка страницы</div>')
     .replace(/^### (.*$)/gim, '<h3>$1</h3>')
     .replace(/^## (.*$)/gim, '<h2>$1</h2>')
     .replace(/^# (.*$)/gim, '<h1>$1</h1>')
@@ -70,27 +116,36 @@ function renderMarkdown(md) {
     .replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, text, url) => resolveQuickLink(text, url));
 
   const lines = html.split('\n');
-  let out = [], inList = false, inTable = false;
+  let out = [], inList = false, inSteps = false, inTable = false;
   for (let line of lines) {
-    if (line.trim().startsWith('|')) {
-      if (line.includes(':---')) continue;
+    const t = line.trim();
+    if (t.startsWith('|')) {
+      if (t.includes(':---')) continue;
       if (!inTable) { out.push('<table>'); inTable = true; }
-      const cells = line.split('|').slice(1, -1).map(c => `<td>${c.trim()}</td>`).join('');
+      const cells = t.split('|').slice(1, -1).map(c => `<td>${c.trim()}</td>`).join('');
       out.push(`<tr>${cells}</tr>`);
     } else {
       if (inTable) { out.push('</table>'); inTable = false; }
-      if (line.trim().startsWith('* ')) {
+      if (/^\d+\.\s/.test(t)) {
+        if (inList) { out.push('</ul>'); inList = false; }
+        if (!inSteps) { out.push('<ol class="step-list">'); inSteps = true; }
+        const num = t.match(/^(\d+)\./)[1];
+        out.push(`<li data-step="${num}">${t.replace(/^\d+\.\s*/, '')}</li>`);
+      } else if (t.startsWith('* ')) {
+        if (inSteps) { out.push('</ol>'); inSteps = false; }
         if (!inList) { out.push('<ul>'); inList = true; }
-        out.push(`<li>${line.trim().substring(2)}</li>`);
+        out.push(`<li>${t.substring(2)}</li>`);
       } else {
         if (inList) { out.push('</ul>'); inList = false; }
-        if (line.trim() === '---') out.push('<hr>');
-        else if (line.trim().startsWith('<') || line.trim() === '') out.push(line);
+        if (inSteps) { out.push('</ol>'); inSteps = false; }
+        if (t === '---') out.push('<hr>');
+        else if (t.startsWith('<') || t === '') out.push(line);
         else out.push(`<p>${line}</p>`);
       }
     }
   }
   if (inList) out.push('</ul>');
+  if (inSteps) out.push('</ol>');
   if (inTable) out.push('</table>');
   return out.join('\n');
 }
@@ -109,7 +164,6 @@ async function renderNav() {
   for (const p of pages) {
     const group = document.createElement('div');
     group.className = 'nav-group' + (openGroups[p.id] ? ' open' : '');
-
     const header = document.createElement('div');
     header.className = 'nav-header' + (p.id === currentId ? ' active' : '');
     const arrow = p.expandable ? (openGroups[p.id] ? '▾' : '▸') : '';
@@ -125,8 +179,7 @@ async function renderNav() {
       await ensureCached(p.id);
       const sub = document.createElement('div');
       sub.className = 'nav-sub';
-      const protos = extractProtocols(cache[p.id]);
-      protos.forEach(pr => {
+      extractProtocols(cache[p.id]).forEach(pr => {
         const item = document.createElement('div');
         item.className = 'sub-item';
         item.innerHTML = `<div><div class="sub-title">○ ${pr.shortName}</div><div class="sub-desc">${pr.desc}</div></div><div class="sub-arrow">&gt;</div>`;
