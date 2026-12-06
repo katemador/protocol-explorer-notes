@@ -105,3 +105,5 @@
 #scroll-top-btn:hover {
   background: #1d4ed8;
 }
+#sidebar { position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+#scroll-top-btn { position: fixed; right: 28px; bottom: 28px; background: #0A2E8A; color: #fff; border: 1.5px solid #0A2E8A; padding: 10px 15px; font-family: monospace; font-weight: bold; cursor: pointer; display: none; z-index: 999; }
