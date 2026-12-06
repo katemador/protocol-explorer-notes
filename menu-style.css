@@ -76,3 +76,32 @@
   font-size: 13px;
   color: #1e293b;
 }
+
+/* Закрепленное меню с внутренней прокруткой */
+#sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+}
+
+/* Кнопка быстрой прокрутки наверх */
+#scroll-top-btn {
+  position: fixed;
+  right: 28px;
+  bottom: 28px;
+  background: #0A2E8A;
+  color: #ffffff;
+  border: 1.5px solid #0A2E8A;
+  padding: 10px 15px;
+  font-family: "Courier New", Courier, monospace;
+  font-weight: bold;
+  font-size: 13px;
+  cursor: pointer;
+  box-shadow: 3px 3px 0 #bfdbfe;
+  display: none;
+  z-index: 999;
+}
+#scroll-top-btn:hover {
+  background: #1d4ed8;
+}
