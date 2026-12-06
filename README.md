@@ -64,3 +64,27 @@ graph LR
     D --> E[5. Обмен HTTP/HTTPS]
     E --> F[6. Отрисовка страницы]
 ```
+
+---
+
+## 🔎 Быстрый алфавитный указатель (все 39 протоколов)
+
+| Буква | Протоколы (нажмите для быстрого перехода к карточке) |
+| :--- | :--- |
+| **B – D** | [`BGP`](01-foundations/README.md), [`Captive Portal`](02-applications/README.md), [`DHCP`](02-applications/README.md), [`DNS`](02-applications/README.md), [`DNS over HTTPS`](03-security/README.md), [`DNSSEC`](03-security/README.md) |
+| **E – I** | [`Ethernet`](01-foundations/README.md), [`FTP`](02-applications/README.md), [`HTTP`](02-applications/README.md), [`HTTP Proxy`](02-applications/README.md), [`HTTPS`](03-security/README.md), [`ICMP`](01-foundations/README.md), [`IGMP`](01-foundations/README.md), [`IMAP`](02-applications/README.md), [`IP`](01-foundations/README.md), [`IPsec`](03-security/README.md), [`IPv6`](01-foundations/README.md) |
+| **M – R** | [`Modbus`](02-applications/README.md), [`NTP`](02-applications/README.md), [`POP3`](02-applications/README.md), [`PPPoE`](01-foundations/README.md), [`QUIC`](01-foundations/README.md), [`RADIUS`](03-security/README.md), [`Reverse Proxy`](02-applications/README.md), [`RTMP`](02-applications/README.md), [`RTSP`](02-applications/README.md) |
+| **S – W** | [`SIP`](02-applications/README.md), [`SMB`](02-applications/README.md), [`SMTP`](02-applications/README.md), [`SOCKS5`](02-applications/README.md), [`SSH`](03-security/README.md), [`TCP`](01-foundations/README.md), [`TLS/SSL`](03-security/README.md), [`UDP`](01-foundations/README.md), [`WebRTC`](02-applications/README.md), [`WebSocket`](02-applications/README.md), [`Wi-Fi`](01-foundations/README.md), [`WireGuard`](03-security/README.md) |
+
+---
+
+## 🔗 Сквозная цепочка загрузки веб-страницы
+
+```mermaid
+graph LR
+    A[1. Запрос клиента] --> B[2. Разрешение DNS]
+    B --> C[3. TCP-соединение]
+    C --> D[4. Шифрование TLS]
+    D --> E[5. Обмен HTTP/HTTPS]
+    E --> F[6. Отрисовка страницы]
+```
