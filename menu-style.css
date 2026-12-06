@@ -1,0 +1,19 @@
+.nav-group { margin-bottom: 6px; }
+.nav-header {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 9px 12px; font-size: 14px; font-weight: 600;
+  color: #0A2E8A; cursor: pointer; border: 1.5px solid transparent;
+}
+.nav-header:hover { background: #eff6ff; border-color: #bfdbfe; }
+.nav-header.active { background: #0A2E8A; color: #ffffff; border-color: #0A2E8A; }
+.nav-sub { display: none; border-left: 2px solid #cbd5e1; margin-left: 10px; padding-left: 4px; }
+.nav-group.open .nav-sub { display: block; }
+.sub-item {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 7px 10px; border-bottom: 1px dashed #e2e8f0;
+  cursor: pointer; text-decoration: none;
+}
+.sub-item:hover { background: #eff6ff; }
+.sub-title { font-family: "Courier New", monospace; font-weight: 700; font-size: 13px; color: #0A2E8A; }
+.sub-desc { font-size: 11px; color: #64748b; margin-top: 2px; }
+.sub-arrow { color: #0A2E8A; font-weight: bold; font-size: 13px; }
