@@ -237,23 +237,11 @@ document.getElementById('search-input').addEventListener('input', async (e) => {
 
 loadPage('home');
 
-const topBtn = document.createElement('button');
-topBtn.id = 'scroll-top-btn';
-topBtn.textContent = '↑ Наверх';
-document.body.appendChild(topBtn);
 
 window.addEventListener('scroll', () => {
-  topBtn.style.display = window.scrollY > 300 ? 'block' : 'none';
 });
-topBtn.onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
+
+
+window.addEventListener('scroll', () => {
+});
 const topBtn = document.createElement("button"); topBtn.id = "scroll-top-btn"; topBtn.textContent = "↑ Наверх"; document.body.appendChild(topBtn); window.addEventListener("scroll", () => { topBtn.style.display = window.scrollY > 300 ? "block" : "none"; }); topBtn.onclick = () => window.scrollTo({ top: 0, behavior: "smooth" });
-
-const topBtn = document.createElement('button');
-topBtn.id = 'scroll-top-btn';
-topBtn.textContent = '↑ Наверх';
-document.body.appendChild(topBtn);
-
-window.addEventListener('scroll', () => {
-  topBtn.style.display = window.scrollY > 300 ? 'block' : 'none';
-});
-topBtn.onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
