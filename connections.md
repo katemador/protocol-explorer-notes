@@ -8,11 +8,11 @@
 
 | Уровень | За что отвечает | Ключевые протоколы из конспекта |
 | :--- | :--- | :--- |
-| **Прикладной (L7)** | Взаимодействие программ с сетью, веб, почта, файлы | `HTTP`, `HTTPS`, `WebSocket`, `DNS`, `DHCP`, `SMTP`, `IMAP`, `POP3`, `FTP`, `SMB`, `SSH`, `NTP`, `SIP`, `RTSP`, `RTMP`, `Modbus` |
-| **Представления / Сеансовый (L5–L6)** | Шифрование, сертификаты, проксирование, медиасессии | `TLS/SSL`, `WebRTC`, `SOCKS5`, `HTTP Proxy`, `Reverse Proxy`, `Captive Portal` |
-| **Транспортный (L4)** | Доставка данных между приложениями (порты, надежность) | `TCP`, `UDP`, `QUIC` |
-| **Сетевой (L3)** | Логическая адресация и маршрутизация между сетями | `IP` (IPv4), `IPv6`, `BGP`, `ICMP`, `IGMP`, `IPsec`, `WireGuard` |
-| **Канальный и физический (L1–L2)** | Передача кадров в локальной сети по MAC-адресам | `Ethernet`, `Wi-Fi`, `WPA3`, `PPPoE`, `RADIUS` |
+| **Прикладной (L7)** | Взаимодействие программ с сетью, веб, почта, файлы | [`HTTP`](02-applications/README.md), [`HTTPS`](03-security/README.md), [`WebSocket`](02-applications/README.md), [`DNS`](02-applications/README.md), [`DHCP`](02-applications/README.md), [`SMTP`](02-applications/README.md), [`IMAP`](02-applications/README.md), [`POP3`](02-applications/README.md), [`FTP`](02-applications/README.md), [`SMB`](02-applications/README.md), [`SSH`](03-security/README.md), [`NTP`](02-applications/README.md), [`SIP`](02-applications/README.md), [`RTSP`](02-applications/README.md), [`RTMP`](02-applications/README.md), [`Modbus`](02-applications/README.md) |
+| **Представления / Сеансовый (L5–L6)** | Шифрование, сертификаты, проксирование, медиасессии | [`TLS/SSL`](03-security/README.md), [`WebRTC`](02-applications/README.md), [`SOCKS5`](02-applications/README.md), [`HTTP Proxy`](02-applications/README.md), [`Reverse Proxy`](02-applications/README.md), [`Captive Portal`](02-applications/README.md) |
+| **Транспортный (L4)** | Доставка данных между приложениями (порты, надежность) | [`TCP`](01-foundations/README.md), [`UDP`](01-foundations/README.md), [`QUIC`](01-foundations/README.md) |
+| **Сетевой (L3)** | Логическая адресация и маршрутизация между сетями | [`IP`](01-foundations/README.md) (IPv4), [`IPv6`](01-foundations/README.md), [`BGP`](01-foundations/README.md), [`ICMP`](01-foundations/README.md), [`IGMP`](01-foundations/README.md), [`IPsec`](03-security/README.md), [`WireGuard`](03-security/README.md) |
+| **Канальный и физический (L1–L2)** | Передача кадров в локальной сети по MAC-адресам | [`Ethernet`](01-foundations/README.md), [`Wi-Fi`](01-foundations/README.md), [`WPA3`](03-security/README.md), [`PPPoE`](01-foundations/README.md), [`RADIUS`](03-security/README.md) |
 
 ---
 
@@ -41,8 +41,8 @@
 
 | Базовый протокол | Уязвимость | Защищенная связка | За счет чего достигается защита |
 | :--- | :--- | :--- | :--- |
-| **HTTP** | Трафик читается открытым текстом | **HTTPS** | Инкапсуляция в криптографический слой **TLS/SSL** |
-| **DNS** | Провайдер видит историю сайтов; возможна подмена | **DNS over HTTPS** / **DNSSEC** | Шифрование внутри **HTTPS** или цифровая подпись записей |
-| **FTP** | Логин, пароль и файлы передаются без шифрования | **FTPS** / **SFTP** | Работа поверх **TLS** или зашифрованного канала **SSH** |
-| **SMTP / IMAP** | Перехват переписки в открытой сети | **SMTPS / IMAPS** | Защита транспортного соединения протоколом **TLS** |
-| **Wi-Fi (WPA2)** | Уязвимость к перебору пароля по словарю | **WPA3** + **RADIUS** | Протокол **SAE** и централизованная проверка учетных записей |
+| [`HTTP`](02-applications/README.md) | Трафик читается открытым текстом | [`HTTPS`](03-security/README.md) | Инкапсуляция в криптографический слой [`TLS/SSL`](03-security/README.md) |
+| [`DNS`](02-applications/README.md) | Провайдер видит историю сайтов; возможна подмена | [`DNS over HTTPS`](03-security/README.md) / [`DNSSEC`](03-security/README.md) | Шифрование внутри [`HTTPS`](03-security/README.md) или цифровая подпись записей |
+| [`FTP`](02-applications/README.md) | Логин, пароль и файлы передаются без шифрования | FTPS / SFTP | Работа поверх [`TLS/SSL`](03-security/README.md) или зашифрованного канала [`SSH`](03-security/README.md) |
+| [`SMTP`](02-applications/README.md) / [`IMAP`](02-applications/README.md) | Перехват переписки в открытой сети | SMTPS / IMAPS | Защита транспортного соединения протоколом [`TLS/SSL`](03-security/README.md) |
+| [`Wi-Fi`](01-foundations/README.md) (WPA2) | Уязвимость к перебору пароля по словарю | [`WPA3`](03-security/README.md) + [`RADIUS`](03-security/README.md) | Протокол **SAE** и централизованная проверка учетных записей |
