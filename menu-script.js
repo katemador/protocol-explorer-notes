@@ -31,7 +31,7 @@ function extractProtocols(md) {
   });
 }
 
-function resolveQuickLink(text, url) { if (url.startsWith("http")) return `<a href="url"target="blank"rel="noopener">${text}</a>`; if (url.startsWith("http")) return `<a href="$${url}" target="_blank" rel="noopener">$${text}</a>`;
+function resolveQuickLink(text, url) { if (url.startsWith("http")) return `<a href="url"target="blank"rel="noopener">${text}</a>`; if (url.startsWith("http")) return `<a href="${url}" target="_blank" rel="noopener">${text}</a>`;
   const cleanAnchor = slugify(text);
   let targetPage = null;
   if (url.includes('01-foundations')) targetPage = 'foundations';
@@ -39,9 +39,9 @@ function resolveQuickLink(text, url) { if (url.startsWith("http")) return `<a hr
   else if (url.includes('03-security')) targetPage = 'security';
   else if (url.startsWith('#')) targetPage = currentId;
   if (targetPage) {
-    return `<a href="#${targetPage}-${cleanAnchor}" onclick="jumpToProtocol('${targetPage}', '${cleanAnchor}');return false;">$${text}</a>`;
+    return `<a href="#${targetPage}-${cleanAnchor}" onclick="jumpToProtocol('${targetPage}', '${cleanAnchor}');return false;">${text}</a>`;
   }
-  return `<a href="$${url}" target="_blank">$${text}</a>`;
+  return `<a href="${url}" target="_blank">${text}</a>`;
 }
 
 function formatInline(text) {
