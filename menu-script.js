@@ -217,7 +217,7 @@ async function loadPage(id, anchor = null) {
   }
 }
 
-document.getElementById('search-input').addEventListener('input', async (e) => {
+document.getElementById('search-input').addEventListener('old_input', async (e) => {
   const q = e.target.value.trim().toLowerCase();
   if (!q) { loadPage(currentId); return; }
   for (const p of pages) await ensureCached(p.id);
@@ -245,3 +245,26 @@ window.addEventListener('scroll', () => {
 window.addEventListener('scroll', () => {
 });
 const topBtn = document.createElement("button"); topBtn.id = "scroll-top-btn"; topBtn.textContent = "↑ Наверх"; document.body.appendChild(topBtn); window.addEventListener("scroll", () => { topBtn.style.display = window.scrollY > 300 ? "block" : "none"; }); topBtn.onclick = () => window.scrollTo({ top: 0, behavior: "smooth" });
+
+document.getElementById('search-input').addEventListener('input', async (e) => {
+  const q = e.target.value.trim().toLowerCase();
+  if (!q) { loadPage(currentId); return; }
+  for (const p of pages) await ensureCached(p.id);
+  const exactHits = [], titleHits = [], bodyHits = [];
+  pages.forEach(p => {
+    cache[p.id].split('### ').slice(1).forEach(sec => {
+      const lines = sec.split('\n');
+      const title = lines[0].trim();
+      const shortName = title.split('(')[0].trim().toLowerCase();
+      const cleanBody = lines.slice(1).join(' ').replace(/\([^)]+\)/g, '').toLowerCase();
+      const cardHtml = `<div class="proto-card"><b>${title}</b> (${p.title})<br><br><a href="#" onclick="document.getElementById('search-input').value='';jumpToProtocol('${p.id}','${slugify(title)}');return false;">Перейти к карточке протокола →</a></div>`;
+      if (shortName === q) exactHits.push(cardHtml);
+      else if (title.toLowerCase().includes(q)) titleHits.push(cardHtml);
+      else if (q.length >= 3 && cleanBody.includes(q)) bodyHits.push(cardHtml);
+    });
+  });
+  const hits = (exactHits.length || titleHits.length) ? [...exactHits, ...titleHits] : bodyHits;
+  document.getElementById('content').innerHTML = hits.length
+    ? `<h2>Результаты поиска по запросу «${e.target.value}»:</h2>` + hits.join('')
+    : `<h2>По запросу «${e.target.value}» ничего не найдено</h2>`;
+});
