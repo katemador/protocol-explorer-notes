@@ -4,91 +4,270 @@
   <meta charset="UTF-8">
   <title>Сетевые протоколы — конспект</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="stylesheet" href="https://unpkg.com">
   <style>
+    * { box-sizing: border-box; }
     body {
+      margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       color: #1e1b4b;
+      background: #ffffff;
+      display: flex;
+      min-height: 100vh;
     }
-    .sidebar {
-      background-color: #faf9ff;
+    /* Боковое меню */
+    #sidebar {
+      width: 290px;
+      min-width: 290px;
+      background: #faf9ff;
       border-right: 2px solid #2e1065;
-      padding-top: 15px;
+      padding: 20px 16px;
+      transition: margin-left 0.25s ease;
     }
-    .sidebar .app-name-link {
+    body.menu-closed #sidebar {
+      margin-left: -290px;
+    }
+    .site-title {
       font-family: "Courier New", Courier, monospace;
       font-weight: 900;
       font-size: 20px;
+      margin: 0 0 6px 0;
       color: #1e1b4b;
-      text-align: left;
+    }
+    .site-sub {
+      font-size: 13px;
+      color: #4c1d95;
+      margin: 0 0 14px 0;
+      padding-bottom: 12px;
+      border-bottom: 1px dashed #c4b5fd;
+    }
+    #search-input {
+      width: 100%;
+      padding: 9px 12px;
+      border: 2px solid #2e1065;
+      background: #f3f1ff;
+      font-size: 14px;
+      color: #1e1b4b;
+      outline: none;
+      margin-bottom: 14px;
+    }
+    #search-input:focus {
+      background: #ffffff;
+      box-shadow: 2px 2px 0 #2e1065;
+    }
+    .nav-item {
       display: block;
-      padding: 0 15px;
-    }
-    .search input {
-      border: 2px solid #2e1065 !important;
-      background: #f3f1ff !important;
-      border-radius: 0 !important;
-      padding: 8px 12px !important;
-      font-size: 14px !important;
-    }
-    .sidebar-nav li.active > a {
-      border: 2px solid #450a0a !important;
-      background-color: #fee2e2 !important;
-      color: #7f1d1d !important;
-      font-weight: bold !important;
-      padding: 6px 12px !important;
-      margin: 4px 10px !important;
-      box-shadow: 2px 2px 0px #2e1065;
-    }
-    .sidebar-nav li > a {
-      padding: 6px 15px;
+      padding: 9px 12px;
+      margin-bottom: 6px;
+      text-decoration: none;
       color: #1e1b4b;
-      border-right: none !important;
+      font-size: 14px;
+      border: 2px solid transparent;
+      cursor: pointer;
     }
-    .sidebar-toggle {
-      background-color: #f3f1ff !important;
-      border: 2px solid #2e1065 !important;
-      box-shadow: 3px 3px 0px #cbd5e1 !important;
-      padding: 6px 14px !important;
-      top: 15px !important;
-      bottom: auto !important;
-      left: 315px !important;
-      width: auto !important;
+    .nav-item:hover {
+      background: #f3f1ff;
+    }
+    .nav-item.active {
+      border: 2px solid #450a0a;
+      background: #fee2e2;
+      color: #7f1d1d;
+      font-weight: bold;
+      box-shadow: 2px 2px 0 #2e1065;
+    }
+    /* Основная область */
+    #main {
+      flex: 1;
+      padding: 20px 36px 60px 36px;
+      max-width: 920px;
+    }
+    #toggle-btn {
+      background: #f3f1ff;
+      border: 2px solid #2e1065;
+      box-shadow: 3px 3px 0 #cbd5e1;
+      padding: 7px 14px;
       font-family: "Courier New", Courier, monospace;
       font-weight: bold;
+      font-size: 14px;
       color: #1e1b4b;
-      transition: left 0.25s ease;
+      cursor: pointer;
+      margin-bottom: 24px;
     }
-    body.close .sidebar-toggle {
-      left: 15px !important;
+    #toggle-btn:active {
+      transform: translate(1px, 1px);
+      box-shadow: 1px 1px 0 #cbd5e1;
     }
-    .sidebar-toggle span {
-      display: none !important;
+    /* Стили текста конспекта */
+    #content h1 { font-size: 28px; border-bottom: 2px solid #e9d5ff; padding-bottom: 8px; }
+    #content h2 { font-size: 21px; margin-top: 28px; color: #2e1065; }
+    #content h3 { font-size: 17px; margin-top: 20px; color: #4c1d95; }
+    #content p, #content li { line-height: 1.6; font-size: 15px; }
+    #content code {
+      background: #f3f1ff;
+      border: 1px solid #ddd6fe;
+      padding: 2px 5px;
+      font-family: "Courier New", monospace;
+      font-size: 13.5px;
     }
-    .sidebar-toggle::after {
-      content: "✕ Скрыть меню";
+    #content blockquote {
+      border-left: 4px solid #2e1065;
+      background: #faf9ff;
+      margin: 12px 0;
+      padding: 8px 14px;
+    }
+    #content table {
+      border-collapse: collapse;
+      width: 100%;
+      margin: 16px 0;
       font-size: 14px;
     }
-    body.close .sidebar-toggle::after {
-      content: "☰ Открыть меню";
+    #content th, #content td {
+      border: 1px solid #2e1065;
+      padding: 8px 10px;
+      text-align: left;
+    }
+    #content th { background: #f3f1ff; }
+    #content a { color: #5b21b6; font-weight: 500; }
+    #content details {
+      border: 1px solid #c4b5fd;
+      background: #faf9ff;
+      padding: 10px 14px;
+      margin-bottom: 10px;
+    }
+    #content summary { cursor: pointer; }
+    .search-hit {
+      border: 2px solid #2e1065;
+      background: #faf9ff;
+      padding: 12px 16px;
+      margin-bottom: 12px;
+      box-shadow: 3px 3px 0 #e2e8f0;
     }
   </style>
 </head>
 <body>
-  <div id="app">Загрузка конспекта...</div>
+  <aside id="sidebar">
+    <div class="site-title">Сетевые протоколы</div>
+    <div class="site-sub">Конспект по мотивам Protocol Explorer</div>
+    <input type="text" id="search-input" placeholder="Поиск темы...">
+    <nav id="nav-list"></nav>
+  </aside>
+
+  <main id="main">
+    <button id="toggle-btn">✕ Скрыть меню</button>
+    <article id="content">Загрузка...</article>
+  </main>
+
   <script>
-    window.$docsify = {
-      name: 'Сетевые протоколы',
-      loadSidebar: true,
-      subMaxLevel: 2,
-      search: {
-        placeholder: 'Поиск темы...',
-        noData: 'Ничего не найдено',
-        depth: 3
+    const pages = [
+      { id: 'home', title: '🏠 Главная и карта связей', file: 'README.md' },
+      { id: 'foundations', title: '🧱 1. Основы (11 протоколов)', file: '01-foundations/README.md' },
+      { id: 'applications', title: '📱 2. Приложения (19 протоколов)', file: '02-applications/README.md' },
+      { id: 'security', title: '🔒 3. Безопасность (9 протоколов)', file: '03-security/README.md' }
+    ];
+
+    const cache = {};
+    let currentId = 'home';
+
+    const toggleBtn = document.getElementById('toggle-btn');
+    toggleBtn.onclick = () => {
+      document.body.classList.toggle('menu-closed');
+      toggleBtn.textContent = document.body.classList.contains('menu-closed')
+        ? '☰ Открыть меню'
+        : '✕ Скрыть меню';
+    };
+
+    function renderMarkdown(md) {
+      let html = md
+        .replace(/```mermaid[\s\(\S\)]*?```/g, '<div class="search-hit"><b>Схема взаимодействия:</b> Клиент → DNS → TCP → TLS → HTTPS → Отрисовка страницы</div>')
+        .replace(/^### (.*$)/gim, '<h3>$1</h3>')
+        .replace(/^## (.*$)/gim, '<h2>$1</h2>')
+        .replace(/^# (.*$)/gim, '<h1>$1</h1>')
+        .replace(/^> (.*$)/gim, '<blockquote>$1</blockquote>')
+        .replace(/\*\*(.*?)\*\*/g, '<b>$1</b>')
+        .replace(/`([^`]+)`/g, '<code>$1</code>')
+        .replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, text, url) => {
+          if (url.includes('01-foundations')) return `<a href="#foundations" onclick="loadPage('foundations');return false;">${text}</a>`;
+          if (url.includes('02-applications')) return `<a href="#applications" onclick="loadPage('applications');return false;">${text}</a>`;
+          if (url.includes('03-security')) return `<a href="#security" onclick="loadPage('security');return false;">${text}</a>`;
+          return `<a href="${url}" target="_blank">${text}</a>`;
+        });
+
+      const lines = html.split('\n');
+      let out = [], inList = false, inTable = false;
+      for (let line of lines) {
+        if (line.trim().startsWith('|')) {
+          if (line.includes(':---')) continue;
+          if (!inTable) { out.push('<table>'); inTable = true; }
+          const cells = line.split('|').slice(1, -1).map(c => `<td>${c.trim()}</td>`).join('');
+          out.push(`<tr>${cells}</tr>`);
+        } else {
+          if (inTable) { out.push('</table>'); inTable = false; }
+          if (line.trim().startsWith('* ')) {
+            if (!inList) { out.push('<ul>'); inList = true; }
+            out.push(`<li>${line.trim().substring(2)}</li>`);
+          } else {
+            if (inList) { out.push('</ul>'); inList = false; }
+            if (line.trim() === '---') out.push('<hr>');
+            else if (line.trim().startsWith('<') || line.trim() === '') out.push(line);
+            else out.push(`<p>${line}</p>`);
+          }
+        }
       }
+      if (inList) out.push('</ul>');
+      if (inTable) out.push('</table>');
+      return out.join('\n');
     }
+
+    function renderNav(filter = '') {
+      const nav = document.getElementById('nav-list');
+      nav.innerHTML = '';
+      pages.forEach(p => {
+        const a = document.createElement('a');
+        a.className = 'nav-item' + (p.id === currentId && !filter ? ' active' : '');
+        a.textContent = p.title;
+        a.onclick = () => {
+          document.getElementById('search-input').value = '';
+          loadPage(p.id);
+        };
+        nav.appendChild(a);
+      });
+    }
+
+    async function loadPage(id) {
+      currentId = id;
+      renderNav();
+      const page = pages.find(p => p.id === id) || pages[0];
+      if (!cache[id]) {
+        const res = await fetch(page.file + '?v=' + Date.now());
+        cache[id] = res.ok ? await res.text() : '# Раздел в разработке';
+      }
+      document.getElementById('content').innerHTML = renderMarkdown(cache[id]);
+    }
+
+    document.getElementById('search-input').addEventListener('input', async (e) => {
+      const q = e.target.value.trim().toLowerCase();
+      if (!q) { loadPage(currentId); return; }
+      for (const p of pages) {
+        if (!cache[p.id]) {
+          const res = await fetch(p.file);
+          cache[p.id] = res.ok ? await res.text() : '';
+        }
+      }
+      const hits = [];
+      pages.forEach(p => {
+        const sections = cache[p.id].split('### ');
+        sections.forEach(sec => {
+          if (sec.toLowerCase().includes(q)) {
+            const title = sec.split('\n')[0].replace(/#/g, '').trim();
+            hits.push(`<div class="search-hit"><b>${title}</b> (${p.title})<br><br><a href="#" onclick="document.getElementById('search-input').value='';loadPage('${p.id}');return false;">Открыть раздел →</a></div>`);
+          }
+        });
+      });
+      document.getElementById('content').innerHTML = hits.length
+        ? `<h2>Результаты поиска по запросу «${e.target.value}»:</h2>` + hits.join('')
+        : `<h2>По запросу «${e.target.value}» ничего не найдено</h2>`;
+    });
+
+    loadPage('home');
   </script>
-  <script src="https://unpkg.com"></script>
-  <script src="https://unpkg.com"></script>
 </body>
 </html>
