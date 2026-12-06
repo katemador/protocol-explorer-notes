@@ -31,7 +31,7 @@ function extractProtocols(md) {
   });
 }
 
-function resolveQuickLink(text, url) { if (url.startsWith("http")) return `<a href="${url}" target="_blank" rel="noopener">${text}</a>`;
+function resolveQuickLink(text, url) { if (url.startsWith("http")) return `<a href="url"target="blank"rel="noopener">{text}</a>`; if (url.startsWith("http")) return `<a href="${url}" target="_blank" rel="noopener">${text}</a>`;
   const cleanAnchor = slugify(text);
   let targetPage = null;
   if (url.includes('01-foundations')) targetPage = 'foundations';
